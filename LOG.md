@@ -10,7 +10,7 @@ Next: install ROS1 Jazzy
 
 ---
 
-## 2026-12-20 - Phase 0 - ROS2 jazzy installation
+## 2026-12-20 - Phase 0 - WSL ROS2 jazzy installation
 
 Goal: to install and run ros2 with gazebo
 Expected: runs cleanly, and the ros2, gazebo and the rviz2 test works properly
@@ -24,4 +24,22 @@ Did:
 
 Result: got the RTF score and everything works clean 
 
-Next: 
+Next: setup the pi and install all the requirements (ros jazzy, zenoh) and verify the connecton between wsl and pi
+
+---
+
+## 2026-12-23 - Phase 0 - PI ROS2 jazzy installation
+
+Goal: to setup the pi and install all the requirements
+Expected: runs cleanly, and the connection between the pi and wsl works 
+
+Did:
+- flashed the pi with Ubuntu Server 24.04.5 LTS
+- created a 2GB swap file
+- updated everything and installed ROS2 libraries
+- **the mirrored networking didnt work so we used wsl in normal mode with "Zenoh"**
+- connection between the pi and wsl is established and verified using zenoh
+
+Result: phase 0 successfully completed
+
+Next: initiate phase 1
