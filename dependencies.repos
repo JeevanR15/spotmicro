@@ -1,0 +1,7 @@
+# Other people's code this project needs. Download it into ~/spot_ws/src with:
+#   vcs import ~/spot_ws/src < dependencies.repos
+repositories:
+  unitree_go2_ros2:   # the CHAMP walking controller for ROS 2 Jazzy, plus the Go2 example robot
+    type: git
+    url: https://github.com/khaledgabr77/unitree_go2_ros2.git
+    version: 55ff151632a0220bf3ae0c0772392615d86da7a8

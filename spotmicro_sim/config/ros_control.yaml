@@ -1,0 +1,38 @@
+# The motor controllers that Gazebo loads.
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 200
+
+    joint_states_controller:          # reports where every joint is
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    joint_group_position_controller:  # moves the 12 servos to the angles CHAMP asks for
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_group_position_controller:
+  ros__parameters:
+    joints:
+      - front_left_shoulder
+      - front_left_leg
+      - front_left_foot
+      - front_right_shoulder
+      - front_right_leg
+      - front_right_foot
+      - rear_left_shoulder
+      - rear_left_leg
+      - rear_left_foot
+      - rear_right_shoulder
+      - rear_right_leg
+      - rear_right_foot
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+
+# How sharply each simulated servo chases its target angle (the default, 0.1, is sluggish)
+gz_ros_control:
+  ros__parameters:
+    position_proportional_gain: 0.5

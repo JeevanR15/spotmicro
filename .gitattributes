@@ -1,0 +1,6 @@
+# Keep Linux line endings, even when a file is edited on Windows
+* text=auto eol=lf
+
+*.stl binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="spotmicro">
+   <!--
+     SpotMicro for ROS 2 Jazzy + Gazebo Harmonic.
+     Changed from chvmp/spotmicro_description (ROS 1, GPLv3), December 2026:
+       1. part inertias worked out from size and weight (the originals were
+          placeholder values of 100 and 1000)
+       2. ROS 1 motor tags replaced with the ros2_control block at the bottom
+       3. an IMU and four foot-contact sensors added
+       4. joint speed and strength limits set to match a DS3218-class servo
+     Meshes: SpotMicro by KDY0523, CC BY 3.0 (see meshes/LICENSE_MESHES.txt)
+   -->
+   <xacro:arg name="controllers_file" default="$(find spotmicro_sim)/config/ros_control.yaml" />
+   <!-- Servo limits: 20 kg.cm is about 2 N.m; 6 rad/s is about 0.17 s per 60 degrees -->
+   <xacro:property name="servo_torque" value="2.0" />
+   <xacro:property name="servo_speed" value="6.0" />
+   <!-- Body without legs, kg. An estimate that makes the whole robot about 3 kg; weigh yours in Phase 4 and correct it -->
+   <xacro:property name="body_mass" value="1.0" />
+   <!-- Works out how hard a box-shaped part is to spin, from its weight and size -->
+   <xacro:macro name="box_inertial" params="mass x y z origin">
+      <inertial>
+         <origin rpy="0 0 0" xyz="${origin}" />
+         <mass value="${mass}" />
+         <inertia ixx="${mass*(y*y+z*z)/12}" ixy="0" ixz="0" iyy="${mass*(x*x+z*z)/12}" iyz="0" izz="${mass*(x*x+y*y)/12}" />
+      </inertial>
+   </xacro:macro>
+   <material name="yellow">
+      <color rgba="0.92 0.83 0.0 1" />
+   </material>
+   <material name="black">
+      <color rgba="0.1 0.1 0.1 1" />
+   </material>
+   <material name="grey">
+      <color rgba="0.6 0.6 0.6 1" />
+   </material>
+   <!-- Params -->
+   <xacro:property name="body_length" value="0.140" />
+   <xacro:property name="body_width" value="0.110" />
+   <xacro:property name="body_height" value="0.070" />
+   <xacro:property name="lidar_length" value="0.0985" />
+   <xacro:property name="lidar_width" value="0.0577" />
+   <xacro:property name="lidar_height" value="0.070" />
+   <xacro:property name="front_length" value="0.058" />
+   <xacro:property name="rear_length" value="0.040" />
+   <xacro:property name="shoulder_length" value="0.044" />
+   <xacro:property name="shoulder_width" value="0.038" />
+   <xacro:property name="leg_length" value="0.109" />
+   <xacro:property name="foot_length" value="0.13" />
+   <xacro:property name="toe_radius" value="0.020" />
+   <!--  <xacro:property name="toe_radius" value="0.014" /> -->
+   <xacro:property name="toe_width" value="0.020" />
+   <xacro:property name="shift" value="0.055" />
+   <xacro:property name="shiftx" value="0.093" />
+   <xacro:property name="shifty" value="0.0395" />
+   <!-- Macros -->
+   <xacro:macro name="gen_shoulder" params="name left">
+      <link name="${name}">
+         <visual>
+            <xacro:if value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/lshoulder.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.135 0.0163 -0.0195" />
+            </xacro:if>
+            <xacro:unless value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/rshoulder.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.135 0.0938 -0.0205" />
+            </xacro:unless>
+            <material name="black" />
+         </visual>
+         <collision>
+            <geometry>
+               <box size="${shoulder_length} ${shoulder_width} ${body_height}" />
+            </geometry>
+            <origin rpy="0 0 0" xyz="0 0 0" />
+         </collision>
+         <xacro:box_inertial mass="0.10" x="${shoulder_length}" y="${shoulder_width}" z="${body_height}" origin="0 0 0" />
+      </link>
+   </xacro:macro>
+   <xacro:macro name="gen_shoulder_joint" params="pos shiftx shifty">
+      <joint name="${pos}_shoulder" type="revolute">
+         <parent link="base_link" />
+         <child link="${pos}_shoulder_link" />
+         <axis xyz="1 0 0" />
+         <origin rpy="0 0 0" xyz="${shiftx} ${shifty} 0" />
+         <limit effort="${servo_torque}" velocity="${servo_speed}" lower="-0.548" upper="0.548"/>
+         <dynamics damping="0.0" friction="0.0" />
+      </joint>
+   </xacro:macro>
+   <xacro:macro name="gen_leg" params="name left">
+      <link name="${name}_cover">
+         <visual>
+            <xacro:if value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/larm_cover.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.134 -0.04 -0.0095" />
+            </xacro:if>
+            <xacro:unless value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/rarm_cover.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.134 0.149 -0.0095" />
+            </xacro:unless>
+            <material name="yellow" />
+         </visual>
+         <xacro:box_inertial mass="0.005" x="0.028" y="0.036" z="${leg_length}" origin="0 0 -0.050" />
+      </link>
+      <link name="${name}">
+         <visual>
+            <xacro:if value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/larm.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.134 -0.04 -0.0095" />
+            </xacro:if>
+            <xacro:unless value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/rarm.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.134 0.149 -0.0095" />
+            </xacro:unless>
+            <material name="black" />
+         </visual>
+         <collision>
+            <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 -0.050" />
+            <geometry>
+               <box size="0.028 0.036 ${leg_length}" />
+            </geometry>
+         </collision>
+         <xacro:box_inertial mass="0.15" x="0.028" y="0.036" z="${leg_length}" origin="0 0 -0.050" />
+      </link>
+   </xacro:macro>
+   <xacro:macro name="gen_leg_joint" params="pos shift">
+      <joint name="${pos}_leg" type="revolute">
+         <parent link="${pos}_shoulder_link" />
+         <child link="${pos}_leg_link" />
+         <axis xyz="0 1 0" />
+         <origin rpy="0 0 0" xyz="0 ${shift} 0" />
+         <limit effort="${servo_torque}" velocity="${servo_speed}" lower="-2.666" upper="1.548"/>
+         <dynamics damping="0.0" friction="0.0" />
+      </joint>
+      <joint name="${pos}_leg_cover_joint" type="fixed">
+         <parent link="${pos}_leg_link" />
+         <child link="${pos}_leg_link_cover" />
+         <origin xyz="0 0 0" />
+      </joint>
+   </xacro:macro>
+   <xacro:macro name="gen_foot" params="name left">
+      <link name="${name}">
+         <visual>
+            <xacro:if value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/lfoot.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416 " xyz="0.1195 -0.04 0.099" />
+            </xacro:if>
+            <xacro:unless value="${left}">
+               <geometry>
+                  <mesh filename="file://$(find spotmicro_sim)/meshes/rfoot.stl" scale="0.001 0.001 0.001" />
+               </geometry>
+               <origin rpy="0 0 3.1416" xyz="0.1195 0.149 0.099" />
+            </xacro:unless>
+            <material name="black" />
+         </visual>
+         <collision>
+            <geometry>
+               <box size="0.026 0.020 ${foot_length}" />
+            </geometry>
+            <origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 -0.050" />
+         </collision>
+         <xacro:box_inertial mass="0.1" x="0.026" y="0.020" z="${foot_length}" origin="0 0 -0.050" />
+      </link>
+   </xacro:macro>
+   <xacro:macro name="gen_foot_joint" params="pos">
+      <joint name="${pos}_foot" type="revolute">
+         <parent link="${pos}_leg_link" />
+         <child link="${pos}_foot_link" />
+         <axis xyz="0 1 0" />
+         <origin rpy="0 0 0" xyz="0.014 0 -${leg_length}" />
+         <limit effort="${servo_torque}" velocity="${servo_speed}" lower="-2.59" upper="0.1"/>
+         <dynamics damping="0.0" friction="0.0" />
+      </joint>
+   </xacro:macro>
+   <xacro:macro name="gen_toe" params="name">
+      <link name="${name}">
+         <visual>
+            <geometry>
+               <mesh filename="file://$(find spotmicro_sim)/meshes/foot.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+            <origin rpy="0 0.40010 0" xyz="0 -0.01 0.015" />
+            <material name="grey" />
+         </visual>
+         <collision>
+            <geometry>
+               <sphere radius="${toe_radius}" />
+            </geometry>
+            <origin rpy="0 0 0" xyz="0 0 0" />
+         </collision>
+         <xacro:box_inertial mass="0.05" x="0.040" y="0.040" z="0.040" origin="0 0 0" />
+      </link>
+   </xacro:macro>
+   <xacro:macro name="gen_toe_joint" params="pos">
+      <joint name="${pos}_toe" type="fixed">
+         <parent link="${pos}_foot_link" />
+         <child link="${pos}_toe_link" />
+         <origin xyz="0 0 -${foot_length}" />
+      </joint>
+   </xacro:macro>
+   <xacro:macro name="gen_full_leg_joint" params="pos shiftx shifty shift left">
+      <xacro:gen_shoulder name="${pos}_shoulder_link" left="${left}" />
+      <xacro:gen_leg name="${pos}_leg_link" left="${left}" />
+      <xacro:gen_foot name="${pos}_foot_link" left="${left}" />
+      <xacro:gen_toe name="${pos}_toe_link" />
+      <xacro:gen_shoulder_joint pos="${pos}" shiftx="${shiftx}" shifty="${shifty}" />
+      <xacro:gen_leg_joint pos="${pos}" shift="${shift}" />
+      <xacro:gen_foot_joint pos="${pos}" />
+      <xacro:gen_toe_joint pos="${pos}" />
+   </xacro:macro>
+   <!-- Robot Body -->
+   <link name="base_link"/>
+   <link name="base_inertia">
+      <visual>
+         <geometry>
+            <mesh filename="file://$(find spotmicro_sim)/meshes/mainbody.stl" scale="0.001 0.001 0.001" />
+         </geometry>
+         <material name="black" />
+         <origin rpy="0 0 3.1416" xyz="0.0425 0.055 -0.02" />
+      </visual>
+      <collision>
+         <geometry>
+            <box size="${body_length} ${body_width} ${body_height}" />
+         </geometry>
+         <origin rpy="0 0 3.1416" xyz="0 0 0" />
+      </collision>
+      <xacro:box_inertial mass="${body_mass}" x="${body_length}" y="${body_width}" z="${body_height}" origin="0 0 0" />
+   </link>
+   <joint name="base_inertia_joint" type="fixed">
+      <parent link="base_link" />
+      <child link="base_inertia" />
+   </joint>
+   <link name="rear_link">
+      <visual>
+         <geometry>
+            <mesh filename="file://$(find spotmicro_sim)/meshes/backpart.stl" scale="0.001 0.001 0.001" />
+         </geometry>
+         <origin rpy="0 0 3.1416" xyz="0.042 0.055 -0.0195" />
+         <material name="yellow" />
+      </visual>
+      <collision>
+         <geometry>
+            <box size="${rear_length} ${body_width} ${body_height}" />
+         </geometry>
+         <origin rpy="0 0 0" xyz="-0.135 0 0" />
+      </collision>
+      <xacro:box_inertial mass="0.20" x="${rear_length}" y="${body_width}" z="${body_height}" origin="-0.135 0 0" />
+   </link>
+   <joint name="base_rear" type="fixed">
+      <parent link="base_link" />
+      <child link="rear_link" />
+   </joint>
+   <link name="front_link">
+      <visual>
+         <geometry>
+            <mesh filename="file://$(find spotmicro_sim)/meshes/frontpart.stl" scale="0.001 0.001 0.001" />
+         </geometry>
+         <origin rpy="0 0 3.1416" xyz="0.042 0.055 -0.0205" />
+         <material name="yellow" />
+      </visual>
+      <collision>
+         <geometry>
+            <box size="${front_length} ${body_width} ${body_height}" />
+         </geometry>
+         <origin rpy="0 0 0" xyz="0.135 0 0" />
+      </collision>
+      <xacro:box_inertial mass="0.20" x="${front_length}" y="${body_width}" z="${body_height}" origin="0.135 0 0" />
+   </link>
+   <joint name="base_front" type="fixed">
+      <parent link="base_link" />
+      <child link="front_link" />
+   </joint>
+   <!-- create Legs -->
+   <xacro:gen_full_leg_joint pos="front_left" shiftx="${shiftx}" shifty="${shifty}" shift="${shift}" left="true" />
+   <xacro:gen_full_leg_joint pos="front_right" shiftx="${shiftx}" shifty="-${shifty}" shift="-${shift}" left="false" />
+   <xacro:gen_full_leg_joint pos="rear_left" shiftx="-${shiftx}" shifty="${shifty}" shift="${shift}" left="true" />
+   <xacro:gen_full_leg_joint pos="rear_right" shiftx="-${shiftx}" shifty="-${shifty}" shift="-${shift}" left="false" />
+   <!-- IMU: feels the tilt and turn of the body -->
+   <link name="imu_link">
+      <xacro:box_inertial mass="0.001" x="0.02" y="0.02" z="0.02" origin="0 0 0" />
+   </link>
+   <joint name="imu_joint" type="fixed">
+      <parent link="base_link" />
+      <child link="imu_link" />
+   </joint>
+   <gazebo reference="imu_link">
+      <sensor name="imu_sensor" type="imu">
+         <always_on>true</always_on>
+         <update_rate>100</update_rate>
+         <topic>imu/data</topic>
+         <gz_frame_id>imu_link</gz_frame_id>
+      </sensor>
+   </gazebo>
+   <!-- Feet: grip, plus a sensor that says when each foot touches the floor -->
+   <xacro:macro name="foot_sensor" params="pos topic">
+      <gazebo reference="${pos}_toe_link">
+         <mu1>1.0</mu1>
+         <mu2>1.0</mu2>
+         <sensor name="${pos}_contact" type="contact">
+            <always_on>true</always_on>
+            <update_rate>100</update_rate>
+            <contact>
+               <collision>${pos}_toe_link_collision</collision>
+               <topic>/${topic}_foot_contacts</topic>
+            </contact>
+         </sensor>
+      </gazebo>
+      <gazebo reference="${pos}_toe">
+         <preserveFixedJoint>true</preserveFixedJoint>
+      </gazebo>
+   </xacro:macro>
+   <xacro:foot_sensor pos="front_left" topic="lf" />
+   <xacro:foot_sensor pos="front_right" topic="rf" />
+   <xacro:foot_sensor pos="rear_left" topic="lh" />
+   <xacro:foot_sensor pos="rear_right" topic="rh" />
+   <!-- ros2_control: the 12 motors. "position" means we command an angle, like a real servo -->
+   <xacro:macro name="servo" params="joint start">
+      <joint name="${joint}">
+         <command_interface name="position" />
+         <state_interface name="position">
+            <param name="initial_value">${start}</param>
+         </state_interface>
+         <state_interface name="velocity" />
+      </joint>
+   </xacro:macro>
+   <xacro:macro name="leg_servos" params="pos">
+      <xacro:servo joint="${pos}_shoulder" start="0.0" />
+      <xacro:servo joint="${pos}_leg" start="0.9" />
+      <xacro:servo joint="${pos}_foot" start="-1.8" />
+   </xacro:macro>
+   <ros2_control name="spotmicro_servos" type="system">
+      <hardware>
+         <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </hardware>
+      <xacro:leg_servos pos="front_left" />
+      <xacro:leg_servos pos="front_right" />
+      <xacro:leg_servos pos="rear_left" />
+      <xacro:leg_servos pos="rear_right" />
+   </ros2_control>
+   <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+         <parameters>$(arg controllers_file)</parameters>
+      </plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+         <odom_frame>odom</odom_frame>
+         <robot_base_frame>base_link</robot_base_frame>
+         <odom_topic>/odom/ground_truth</odom_topic>
+         <odom_publish_frequency>50</odom_publish_frequency>
+         <dimensions>3</dimensions>
+      </plugin>
+   </gazebo>
+</robot>

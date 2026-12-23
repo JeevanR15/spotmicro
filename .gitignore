@@ -1,0 +1,19 @@
+# colcon output: rebuilt on every machine, never committed
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Recordings and archives: too big for Git
+bags/
+*.mcap
+*.db3
+*.zip
+
+# Editor and system files
+.vscode/
+.DS_Store
+*:Zone.Identifier
