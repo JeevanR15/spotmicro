@@ -78,3 +78,21 @@ Did:
 Result: got an understanding of how CHAMP works and how the topics talk to each other
 
 Next: we worked on unitree go2 so far, we will now shift to spotmicro  
+
+---
+
+## 2026-12-23 - Phase 1 - Test the spotmicro ros2 file 
+
+Goal: to test the spotmicro simulation file which was converted from ros1 to ros2 by changing settings and doing basic actions like sit, stand, crouch etc.
+Expected: for everything to run smooth and get a good RTF score 
+
+Did:
+- downloaded the spotmicro_sim zip files (converted from ros1 to ros2)
+- launched the model in rviz and moved the joints manually using sliders
+- **launched the model in gazebo and got RTF score of 80%+**
+- noted the initial coordinates (z ~ 0.17 which is the height from the ground) and performed basic functions (crouch, lean, etc)
+- opened the URDF file and understood the driving parameters
+
+Result: spotmicro model test performed successfully  
+
+Next: making spotmicro walk in sim to understand it better and tune its gait accordingly 
