@@ -43,3 +43,22 @@ Did:
 Result: phase 0 successfully completed
 
 Next: initiate phase 1
+
+---
+
+## 2026-12-23 - Phase 1 - Testing gazebo working in WSL
+
+Goal: to successfully run the simulation of unitree go2 URDF model in WSL on laptop
+Expected: runs cleanly without any lag or errors
+
+Did:
+- installed the additional libraries to run the unitree go2
+- cloned the unitree_go2_ros2 repo to get the URDF model
+- setup rosdep and updated it
+- launched unitree model and got the RTF score of ~75%  
+- verified that motors are turned on and are recognized
+- controlled the bot with the keyboard
+
+Result: go2 walks in gazebo environment with no errors
+
+Next: understand more about the working of CHAMP
