@@ -62,3 +62,19 @@ Did:
 Result: go2 walks in gazebo environment with no errors
 
 Next: understand more about the working of CHAMP
+
+---
+
+## 2026-12-23 - Phase 1 - Understand how CHAMP works  
+
+Goal & Expectation: to understand the role of CHAMP and modify the settings using cmd
+
+Did:
+- understood the ROS topics present
+- made a flowchart (rqt_graph) of all the topics to see how they talk to each other which also included CHAMP (/quadruped_controller_node)
+- gave the movement commands to move the bot as required (crouch, lean, etc)
+- changed the gait values and tested to its extremes
+
+Result: got an understanding of how CHAMP works and how the topics talk to each other
+
+Next: we worked on unitree go2 so far, we will now shift to spotmicro  
