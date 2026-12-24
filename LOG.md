@@ -120,3 +120,21 @@ Did:
 Result: understood how the parameters can affect how the bot moves 
 
 Next: assign the task to claude code to run the sim on its own and consider various factors and set the optimal gait settings
+
+---
+
+## 2026-12-24 - Phase 1 - Final gait and 3 minute test
+
+Goal: to find the steadiest gait and pass the 2 minute walking test
+Expected: walks in every direction for 2 minutes without falling
+
+Did:
+- connected Claude Code to WSL, it tested about 300 walks
+- changed com_x_translation from -0.02 to -0.03 (feet 1 cm further back)
+- locked the top speed at 0.2 m/s
+- **ran the 3 minute test and recorded it: [watch the video](docs/videos/phase1_3min_walk.mp4)**
+
+Result: phase 1 completed
+Problem: it sometimes leans on the front left knee after stopping, not fixed yet
+
+Next: start Phase 2, the Pi becomes the brain
