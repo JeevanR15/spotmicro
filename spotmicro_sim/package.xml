@@ -3,7 +3,7 @@
   <name>spotmicro_sim</name>
   <version>0.1.0</version>
   <description>SpotMicro walking in Gazebo Harmonic on ROS 2 Jazzy, using the CHAMP controller</description>
-  <maintainer email="you@example.com">you</maintainer>
+  <maintainer email="JeevanR15@users.noreply.github.com">Jeevan Rebbalapalli</maintainer>
   <license>GPL-3.0-only</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

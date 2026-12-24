@@ -17,3 +17,8 @@ bags/
 .vscode/
 .DS_Store
 *:Zone.Identifier
+
+# Useful only for claude
+docs/project_history.md
+docs/plan/
+CLAUDE.md
