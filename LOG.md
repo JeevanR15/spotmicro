@@ -132,7 +132,7 @@ Did:
 - connected Claude Code to WSL, it tested about 300 walks
 - changed com_x_translation from -0.02 to -0.03 (feet 1 cm further back)
 - locked the top speed at 0.2 m/s
-- **ran the 3 minute test and recorded it: [watch the video](docs/videos/phase1_3min_walk.mp4)**
+- **ran the 3 minute test and recorded it: [watch the video](docs/phase1_3min_walk.mp4)**
 
 Result: phase 1 completed
 Problem: it sometimes leans on the front left knee after stopping, not fixed yet
