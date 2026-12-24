@@ -36,7 +36,6 @@ def generate_launch_description():
         remappings=[("/cmd_vel/smooth", "/cmd_vel")])
 
     # 2. Work out where the robot is, from its legs and IMU
-    contacts = Node(package="unitree_application", executable="foot_contacts_bridge")
     estimator = Node(
         package="champ_base", executable="state_estimation_node",
         parameters=robot_yaml + [{"urdf": urdf, "orientation_from_imu": True}])
@@ -53,5 +52,5 @@ def generate_launch_description():
         DeclareLaunchArgument("use_sim_time", default_value="true",
                               description="Follow Gazebo's clock. Set to false on the real robot"),
         SetParameter(name="use_sim_time", value=LaunchConfiguration("use_sim_time")),
-        walker, contacts, estimator, ekf_body, ekf_odom,
+        walker, estimator, ekf_body, ekf_odom,
     ])

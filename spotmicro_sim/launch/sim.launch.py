@@ -72,7 +72,11 @@ def generate_launch_description():
     camera_follows = RegisterEventHandler(OnProcessExit(target_action=controllers, on_exit=[follow]))
     camera_distance = RegisterEventHandler(OnProcessExit(target_action=follow, on_exit=[distance]))
 
-    # 5. RViz, only with rviz:=true
+    # 5. Turn Gazebo's big foot-sensor messages into one small "which feet touch the ground"
+    #    message. It runs here because the raw ones are too much data to send over Wi-Fi
+    contacts = Node(package="unitree_application", executable="foot_contacts_bridge")
+
+    # 6. RViz, only with rviz:=true
     rviz = Node(
         package="rviz2", executable="rviz2",
         arguments=["-d", os.path.join(here, "rviz", "spotmicro.rviz")],
@@ -85,5 +89,5 @@ def generate_launch_description():
         SetParameter(name="use_sim_time", value=True),
         gazebo, state_publisher, spawn, bridge, controllers_after_spawn,
         camera_follows, camera_distance,
-        rviz,
+        contacts, rviz,
     ])
