@@ -1,0 +1,19 @@
+# Which stick and button does what. The numbers are the same for Xbox, PlayStation and most
+# other gamepads, because game_controller_node puts them in one fixed order.
+#   sticks:  0 left sideways, 1 left up/down, 2 right sideways, 3 right up/down
+#   buttons: 9 = LB / L1, 10 = RB / R1
+teleop_twist_joy_node:
+  ros__parameters:
+    require_enable_button: true
+    enable_button: 9        # hold LB (L1) to drive; let go and the robot stops
+    enable_turbo_button: -1 # no fast mode
+    axis_linear:
+      x: 1                  # left stick up/down: forward and backward
+      y: 0                  # left stick sideways: walk sideways
+    scale_linear:
+      x: 0.2                # metres per second with the stick fully pushed
+      y: 0.1
+    axis_angular:
+      yaw: 2                # right stick sideways: turn
+    scale_angular:
+      yaw: 0.5              # radians per second with the stick fully pushed
