@@ -96,3 +96,27 @@ Did:
 Result: spotmicro model test performed successfully  
 
 Next: making spotmicro walk in sim to understand it better and tune its gait accordingly 
+
+---
+
+## 2026-12-23 - Phase 1 - Tuning spotmicro gait 
+
+Goal: to understand how changing gait parameters affects the movement of spotmicro 
+
+Did:
+- made spotmicro walk in gazebo with keyboard controls
+- checked the distance walked for 10 seconds simulation time with default gait settings and got **x = 1.9125**
+- varied the following parameters to determine the best possible gait settings:
+
+  | Parameter           |  From |   To |      x |
+  | :------------------ | ----: | ---: | -----: |
+  | `stance_duration`   |   0.5 | 0.25 | 1.9242 |
+  | `stance_duration`   |   0.5 |  0.7 | 1.5609 |
+  | `nominal_height`    |  0.15 | 0.12 | 1.4481 |
+  | `nominal_height`    |  0.15 | 0.18 | 1.7093 |
+  | `swing_height`      |  0.03 | 0.05 | 1.9541 |
+  | `com_x_translation` | -0.02 | 0.02 | 0.5867 |
+
+Result: understood how the parameters can affect how the bot moves 
+
+Next: assign the task to claude code to run the sim on its own and consider various factors and set the optimal gait settings
