@@ -184,3 +184,50 @@ Result:
 | Pi temperature | under 80 °C | 55 °C at most |
 
 Next: connect the controller and control the bot with the gamepad
+
+---
+
+## 2026-12-28 - Phase 2 - Controlling with gamepad  
+
+Goal: to control the sim with the controller 
+Expected: it runs without any errors and moves as per the input provided by the controller
+
+Did: 
+- connected Evofox Elite X2 controller via usb and set it to Xbox mode
+- tested whether the x, y, z controls are being registered with the following data
+
+| Hold LB and... | Number that changes | Robot |
+| :--- | :--- | :--- |
+| Left stick up / down | linear `x`: 0.2 / -0.2 | Walks forward / backward |
+| Left stick left / right | linear `y`: 0.1 / -0.1 | Walks sideways left / right |
+| Right stick left / right | angular `z`: 0.5 / -0.5 | Turns left / right |
+| Let go of LB | Everything 0 | Stops |
+
+- order of running it:
+
+| Order | Terminal | Command | What you must see |
+| :--- | :--- | :--- | :--- |
+| 1 | **Pi 1** | `bash ~/spot_ws/src/spotmicro/tools/link.sh` | `Link started` |
+| 2 | **LOQ 1** | `bash ~/spot_ws/src/spotmicro/tools/link.sh 10.42.0.2` | `Found it. Laptop and Pi are linked` |
+| 3 | **LOQ 2** | `ros2 launch spotmicro_sim sim.launch.py` | Gazebo opens and the robot stands |
+| 4 | **Pi 2** | `ros2 launch spotmicro_sim gamepad.launch.py` | No red errors |
+| 5 | **Pi 3** | `ros2 launch spotmicro_sim brain.launch.py` | The robot sinks about 1 cm |
+
+
+Observation until phase 2:
+
+The LOQ is the robot's body. Gazebo runs there, so the robot, its 12 motors
+and the floor are all on the LOQ. It doesn't decide how to walk.
+
+The Pi is the brain. When I push the stick on my gamepad, the Pi turns that
+into angles for all 12 joints. It also works out where the robot is.
+
+They talk through the Zenoh link, over an Ethernet cable. The Pi sends the
+joint angles about 200 times a second. The LOQ sends back the joint positions,
+the tilt, which feet touch the ground, and Gazebo's clock. A message takes
+about 2 ms to go there and back.
+
+On the real robot the Pi keeps the same job, and real servos replace Gazebo.
+
+Result: phase 2 completed. simulation part is completed
+Next: moving on to the hardware part 
