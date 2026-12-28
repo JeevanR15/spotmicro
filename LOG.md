@@ -154,3 +154,33 @@ Did:
 Result: the simulation runs on LOQ with its keyboard controls and the simulation's brain is running on pi
 
 Next: control the bot using a controller for more precise action and to test its semi-autonomous nature  
+
+---
+
+## 2026-12-28 - Phase 2 - Testing the limits of pi 
+
+Goal: to test the pi to its limits and note down the readings 
+
+Did:
+- check the message rates to calculate the avg delay (ros2 topics)
+
+| Where | Command | What to expect |
+| :--- | :--- | :--- |
+| LOQ | `ros2 topic hz /joint_group_position_controller/joint_trajectory` | About 200: the Pi's orders to the 12 motors |
+| Pi | `ros2 topic hz /imu/data` | 70-100: the tilt sensor. Lower when Gazebo's RTF is low |
+| Pi | `ros2 topic hz /odom` | 25-50: the position estimate. Lower when the RTF is low |
+
+- ran the walk test for 60 seconds to calculate the avg temperature, processor speeds and memory usage on the pi. 
+
+Result:
+
+| What | Goal | Mine |
+| :--- | :--- | :--- |
+| Average delay (ping, cable) | under 20 ms | 1.9 ms |
+| Worst delay (ping, cable) | | 3.6 ms |
+| Joint orders on the LOQ | about 200 Hz | 200 Hz |
+| Pi processor, average of the 4 cores | under 50% | 33% |
+| Pi memory used | under 2.5 GB | about 0.5 GB |
+| Pi temperature | under 80 °C | 55 °C at most |
+
+Next: connect the controller and control the bot with the gamepad
