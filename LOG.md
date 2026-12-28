@@ -138,3 +138,19 @@ Result: phase 1 completed
 Problem: it sometimes leans on the front left knee after stopping, not fixed yet
 
 Next: start Phase 2, the Pi becomes the brain
+
+---
+
+## 2026-12-28 - Phase 2 - Pi as brain and Gazebo on LOQ test
+
+Goal: to connect pi and LOQ via ethernet cable and test the sim using pi as brain
+Expected: run CHAMP on pi and watch the simulation on gazebo on LOQ
+
+Did:
+- connection between pi and LOQ via WiFi was very slow and failed (**Error: Failed to meet update rate**)
+- switched to ethernet connection between pi and LOQ (1 Gbps cable)
+- Connection workflow: started connection link on pi -> detected it on LOQ -> ran the sim on LOQ (Gazebo) -> ran the brain on pi (CHAMP) -> keyboard control tested
+
+Result: the simulation runs on LOQ with its keyboard controls and the simulation's brain is running on pi
+
+Next: control the bot using a controller for more precise action and to test its semi-autonomous nature  
